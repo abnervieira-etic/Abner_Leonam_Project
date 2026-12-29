@@ -10,12 +10,12 @@ public class Modifiers : MonoBehaviour
  
     [SerializeField] private float moveAmount = 0.3f;
     [SerializeField] private float moveSpeed = 2f;
-    public bool isFlying;
 
     private Vector2 direction;
     private float startY;
     public static Modifiers instance;
-    public bool canStrike2X = false;
+    public bool canStrike2Goals = false;
+    public bool canSuperKick = false;
 
     private void OnEnable()
     {   
@@ -40,26 +40,11 @@ public class Modifiers : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player1") || collision.gameObject.CompareTag("Player2") || collision.gameObject.CompareTag("Ball"))
         {
-           UImanager.instance.CallModifierTxt(modifierType, modifierDuration);
+            string p1Modifier = ApplyRandomModifier(Player1.P1instance);
+            string p2Modifier = ApplyRandomModifier(Player1.P2instance);
 
-            switch(modifierType)
-            {
-                case "2XSPEED":
-                OBJpooler.Instance.StartCoroutine(SpeedRoutine(modifierDuration * 1.5f));
-                break;
-                case "FLY":
-                Player1.P1instance.StartCoroutine(Fly());
-                break;
-                case "SMALL":
-                Player1.P1instance.StartCoroutine(Small());
-                break;
-                case "BIGPLAYERS":
-                Player1.P1instance.StartCoroutine(Big());
-                break;
-                case "INVISIBLE":
-                Player1.P1instance.StartCoroutine(Invisible());
-                break;
-            }
+            modifierType = $"P1: {p1Modifier} | P2: {p2Modifier}";
+            UImanager.instance.CallModifierTxt(modifierType, modifierDuration);
 
             OBJpooler.Instance.ReturnObject(gameObject);
         }
@@ -71,70 +56,120 @@ public class Modifiers : MonoBehaviour
         }
     }
 
-    IEnumerator SpeedRoutine(float modifierDuration)
+    string ApplyRandomModifier(Player1 player)
     {
-        Time.timeScale = 1.5f;
-        yield return new WaitForSeconds(modifierDuration * 1.5f);
-        Time.timeScale = 1f;
+        string[] modifiers =
+        {
+            "2XSPEED",
+            "FLY",
+            "SMALL",
+            "BIGPLAYER",
+            "INVISIBLE",
+            "STRIKE2GOALS",
+            "SUPERKICK"
+        };
 
+        string selectedModifier = modifiers[Random.Range(0, modifiers.Length)];
+
+        switch (selectedModifier)
+        {
+            case "2XSPEED":
+                player.StartCoroutine(SpeedRoutine(player, modifierDuration * 1.5f));
+                break;
+
+            case "FLY":
+                player.StartCoroutine(Fly(player));
+                break;
+
+            case "SMALL":
+                player.StartCoroutine(Small(player));
+                break;
+
+            case "BIGPLAYER":
+                player.StartCoroutine(Big(player));
+                break;
+
+            case "INVISIBLE":
+                player.StartCoroutine(Invisible(player));
+                break;
+            case "STRIKE2GOALS":
+                player.StartCoroutine(Strike2Goals(player, modifierDuration));
+                break;
+            case "SUPERKICK":
+                player.StartCoroutine(SuperKick(player));
+                break;
+        }
+
+        return selectedModifier;
     }
 
-    IEnumerator Fly()
+    IEnumerator SpeedRoutine(Player1 player, float duration)
     {
-    toFly(true);
-    yield return new WaitForSeconds(modifierDuration);
-    toFly(false);
+        float originalSpeed = player.Speed;
+        player.Speed = originalSpeed * 2f;
+
+        yield return new WaitForSeconds(duration);
+
+        player.Speed = originalSpeed;
     }
 
-    void toFly(bool flying)
+    IEnumerator Fly(Player1 player)
     {
+        float originalMaxJumpForce = player.MaxJumpForce;
 
-    float jumpForce;
+        player.CanFly = true;
+        player.MaxJumpForce = modifierDuration;
 
-    if (flying)
-        jumpForce = modifierDuration;
-    else
-        jumpForce = 6f;
-
-    Player1.P1instance.Grounded = flying;
-    Player1.P2instance.Grounded = flying;
-    Player1.P1instance.Flying = flying;
-    Player1.P2instance.Flying = flying;
-    Player1.P1instance.MaxJumpForce = jumpForce;
-    Player1.P2instance.MaxJumpForce = jumpForce;
-
-    isFlying = flying;
-    }
-
-    IEnumerator Small()
-    {
-        Player1.P1instance.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
-        Player1.P2instance.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
         yield return new WaitForSeconds(modifierDuration);
-        Player1.P1instance.transform.localScale = new Vector3(1.3f, 1.3f, 1f);
-        Player1.P2instance.transform.localScale = new Vector3(1.3f, 1.3f, 1f);
+
+        player.CanFly = false;
+        player.MaxJumpForce = originalMaxJumpForce;
     }
 
-    IEnumerator Big()
+    IEnumerator Small(Player1 player)
     {
-        Player1.P1instance.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
-        Player1.P2instance.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
+        Vector3 originalScale = player.transform.localScale;
+        player.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+
         yield return new WaitForSeconds(modifierDuration);
-        Player1.P1instance.transform.localScale = new Vector3(1.3f, 1.3f, 1f);
-        Player1.P2instance.transform.localScale = new Vector3(1.3f, 1.3f, 1f);
+
+        player.transform.localScale = originalScale;
     }
 
-    IEnumerator Invisible()
+    IEnumerator Big(Player1 player)
     {
-        Player1.P1instance.GetComponent<SpriteRenderer>().enabled = false;
-        Player1.P2instance.GetComponent<SpriteRenderer>().enabled = false;
-        Player1.P1instance.leg.enabled = false;
-        Player1.P2instance.leg.enabled = false;
+        Vector3 originalScale = player.transform.localScale;
+        player.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
+
         yield return new WaitForSeconds(modifierDuration);
-        Player1.P1instance.GetComponent<SpriteRenderer>().enabled = true;
-        Player1.P2instance.GetComponent<SpriteRenderer>().enabled = true;
-        Player1.P1instance.leg.enabled = true;
-        Player1.P2instance.leg.enabled = true;
+
+        player.transform.localScale = originalScale;
     }
 
+    IEnumerator Invisible(Player1 player)
+    {
+        SpriteRenderer spriteRenderer = player.GetComponent<SpriteRenderer>();
+
+        spriteRenderer.enabled = false;
+        player.leg.enabled = false;
+
+        yield return new WaitForSeconds(5f);
+
+        spriteRenderer.enabled = true;
+        player.leg.enabled = true;
+    }
+    
+    IEnumerator Strike2Goals(Player1 player, float duration)
+    {
+        canStrike2Goals = true;
+        yield return new WaitForSeconds(duration);
+        canStrike2Goals = false;
+    }
+
+    IEnumerator SuperKick(Player1 player)
+    {
+        canSuperKick = true;
+        yield return new WaitForSeconds(modifierDuration);
+        canSuperKick = false;
+    }
 }

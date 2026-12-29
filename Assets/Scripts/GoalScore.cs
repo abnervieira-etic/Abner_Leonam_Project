@@ -6,6 +6,8 @@ using UnityEngine;
 
 public class GoalScore : MonoBehaviour
 {
+    [SerializeField] private GameObject goalVFX;
+
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.gameObject.CompareTag("Ball"))
@@ -46,8 +48,10 @@ public class GoalScore : MonoBehaviour
     {
         CinemachineTargetGroup targetGroup = FindObjectOfType<CinemachineTargetGroup>();
         targetGroup.Targets[0].Weight = 0f; 
-        targetGroup.Targets[1].Weight = 1f; 
+        targetGroup.Targets[1].Weight = 1f;
+        goalVFX.SetActive(true);
         yield return new WaitForSeconds(2f);
+        goalVFX.SetActive(false);
         targetGroup.Targets[0].Weight = 1f; 
         targetGroup.Targets[1].Weight = 1f; 
     }
@@ -57,7 +61,9 @@ public class GoalScore : MonoBehaviour
         CinemachineTargetGroup targetGroup = FindObjectOfType<CinemachineTargetGroup>();
         targetGroup.Targets[0].Weight = 1f; 
         targetGroup.Targets[1].Weight = 0f; 
+        goalVFX.SetActive(true);
         yield return new WaitForSeconds(2f);
+        goalVFX.SetActive(false);
         targetGroup.Targets[0].Weight = 1f; 
         targetGroup.Targets[1].Weight = 1f; 
     }

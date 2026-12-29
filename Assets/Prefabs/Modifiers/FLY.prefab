@@ -196,19 +196,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d7e6bdd8cf11244598611a9dd7315c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Modifiers
-  modifierDuration: 5
+  modifierDuration: 10
   modifierType: FLY
   point1: {fileID: 698668476079883068, guid: e64e538e316d6094db01a25ed25979bb, type: 3}
   point2: {fileID: 7417553851372192782, guid: 85d2e29d8cf8ae64c98f80c5469b0bbd, type: 3}
-  moveAmount: 0.3
+  moveAmount: 1
   moveSpeed: 2
-  isFlying: 0
+  goalObjects:
+  - {fileID: 648435167180045538, guid: ab2afe5781c2af8419f7b5037a106a7a, type: 3}
+  - {fileID: 1649502717191032020, guid: da3fdc96fb689564ebb4d9072da8045b, type: 3}
+  bigGoalYMultiplier: 3
   canStrike2X: 0
-  xGoalSize: 0
-  yGoalSize: 0
-  GoalTrigger: {fileID: 0}
-  goalSprite: {fileID: 0}
-  Scenary: {fileID: 0}
 --- !u!58 &-3119845893191460745
 CircleCollider2D:
   m_ObjectHideFlags: 0

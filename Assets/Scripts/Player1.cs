@@ -1,11 +1,10 @@
-
 using System.Collections;
 using UnityEngine;
 
 public class Player1 : MonoBehaviour
 {
     [SerializeField] float speed = 2f;
-    Rigidbody2D rb1; 
+    Rigidbody2D rb; 
     [SerializeField] float maxJumpForce = 5f;
     public float MaxJumpForce { get => maxJumpForce; set => maxJumpForce = value; }
     [SerializeField] float minJumpForce = 1.5f;
@@ -27,6 +26,9 @@ public class Player1 : MonoBehaviour
 
     public KeyCode jumpKey = KeyCode.H;
     public bool canMove;
+    public float Speed { get => speed; set => speed = value; }
+    public bool CanFly { get; set; }
+
     void Awake()
     {
         pPos = spawnPos;
@@ -37,20 +39,14 @@ public class Player1 : MonoBehaviour
     void Start()
     {   
         canMove = true;
-        P1instance = this;
-        rb1 = GetComponent<Rigidbody2D>();       
-        
-
+        rb = GetComponent<Rigidbody2D>();       
         transform.position = pPos;
-
-        if (player == 1) P1instance = this;
-        else if (player == 2) P2instance = this;
     }
 
     public void ResetPos()
     {
         StartCoroutine(BlockMove());
-        rb1.linearVelocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         transform.position = pPos;
     }
 
@@ -67,12 +63,12 @@ public class Player1 : MonoBehaviour
     }
 
     void IsGrounded()
-    {                       
+    {                   
        isGrounded = Physics2D.Raycast(transform.position,Vector2.down,distance, whatIsGround);
 
        if (isGrounded)
        {
-           currentJumpForce = minJumpForce;
+           currentJumpForce = minJumpForce; 
        }
     }
     void OnDrawGizmos()
@@ -87,7 +83,7 @@ public class Player1 : MonoBehaviour
     void ChargeJump()
     {
 
-        if (Input.GetKeyDown(jumpKey) && (isGrounded || Modifiers.instance.isFlying))
+        if (Input.GetKeyDown(jumpKey) && (isGrounded || CanFly))
         {
             isJumping = true;
             currentJumpForce = minJumpForce;
@@ -97,7 +93,7 @@ public class Player1 : MonoBehaviour
         {
             currentJumpForce += jumpChargeRate * Time.deltaTime;
             currentJumpForce = Mathf.Clamp(currentJumpForce, minJumpForce, maxJumpForce);
-            rb1.linearVelocityY = currentJumpForce;
+            rb.linearVelocityY = currentJumpForce;
 
         if (currentJumpForce >= maxJumpForce)
             isJumping = false;
@@ -119,6 +115,6 @@ public class Player1 : MonoBehaviour
     void Movement()
     {
         if (!canMove) return;
-        rb1.linearVelocityX = Input.GetAxis("Horizontal"+ player) * speed; 
+        rb.linearVelocityX = Input.GetAxis("Horizontal"+ player) * speed; 
     }
 }

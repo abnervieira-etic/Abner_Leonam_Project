@@ -9,7 +9,6 @@ public class ScoreManager : MonoBehaviour
     public static ScoreManager SMinstance;
     [SerializeField] TMP_Text leftGoalTxt;
     [SerializeField] TMP_Text rightGoalTxt;
-    private bool doubleGoal;
     void Start()
     {
         if (SMinstance == null)
@@ -24,11 +23,21 @@ public class ScoreManager : MonoBehaviour
 
        public void AddScore1()
     {
+        if (ModifierManager.instance.activeModifier != null && Modifiers.instance.canStrike2Goals)
+        {
+            leftGoalScore++;
+            leftGoalTxt.text = "" + leftGoalScore.ToString();
+        }
         leftGoalScore++;
         leftGoalTxt.text = "" + leftGoalScore.ToString();            
     }
        public void AddScore2()
     {
+        if (ModifierManager.instance.activeModifier != null && Modifiers.instance.canStrike2Goals)
+        {
+            rightGoalScore++;
+            rightGoalTxt.text = "" + rightGoalScore.ToString();
+        }
         rightGoalScore++;
         rightGoalTxt.text = "" + rightGoalScore.ToString();   
     }
