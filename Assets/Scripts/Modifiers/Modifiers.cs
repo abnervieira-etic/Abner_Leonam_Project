@@ -40,8 +40,9 @@ public class Modifiers : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player1") || collision.gameObject.CompareTag("Player2") || collision.gameObject.CompareTag("Ball"))
         {
-            string p1Modifier = ApplyRandomModifier(Player1.P1instance);
-            string p2Modifier = ApplyRandomModifier(Player1.P2instance);
+            SoundManager.Instance?.Play(SoundId.ModifierActivate);
+            string p1Modifier = ApplyRandomModifier(PlayerBehaviour.P1instance);
+            string p2Modifier = ApplyRandomModifier(PlayerBehaviour.P2instance);
 
             modifierType = $"P1: {p1Modifier} | P2: {p2Modifier}";
             UImanager.instance.CallModifierTxt(modifierType, modifierDuration);
@@ -56,7 +57,7 @@ public class Modifiers : MonoBehaviour
         }
     }
 
-    string ApplyRandomModifier(Player1 player)
+    string ApplyRandomModifier(PlayerBehaviour player)
     {
         string[] modifiers =
         {
@@ -95,15 +96,16 @@ public class Modifiers : MonoBehaviour
             case "STRIKE2GOALS":
                 player.StartCoroutine(Strike2Goals(player, modifierDuration));
                 break;
+
             case "SUPERKICK":
-                player.StartCoroutine(SuperKick(player));
+                player.StartCoroutine(SuperKick(player, modifierDuration));
                 break;
         }
 
         return selectedModifier;
     }
 
-    IEnumerator SpeedRoutine(Player1 player, float duration)
+    IEnumerator SpeedRoutine(PlayerBehaviour player, float duration)
     {
         float originalSpeed = player.Speed;
         player.Speed = originalSpeed * 2f;
@@ -113,7 +115,7 @@ public class Modifiers : MonoBehaviour
         player.Speed = originalSpeed;
     }
 
-    IEnumerator Fly(Player1 player)
+    IEnumerator Fly(PlayerBehaviour player)
     {
         float originalMaxJumpForce = player.MaxJumpForce;
 
@@ -126,7 +128,7 @@ public class Modifiers : MonoBehaviour
         player.MaxJumpForce = originalMaxJumpForce;
     }
 
-    IEnumerator Small(Player1 player)
+    IEnumerator Small(PlayerBehaviour player)
     {
         Vector3 originalScale = player.transform.localScale;
         player.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
@@ -136,7 +138,7 @@ public class Modifiers : MonoBehaviour
         player.transform.localScale = originalScale;
     }
 
-    IEnumerator Big(Player1 player)
+    IEnumerator Big(PlayerBehaviour player)
     {
         Vector3 originalScale = player.transform.localScale;
         player.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
@@ -146,30 +148,30 @@ public class Modifiers : MonoBehaviour
         player.transform.localScale = originalScale;
     }
 
-    IEnumerator Invisible(Player1 player)
+    IEnumerator Invisible(PlayerBehaviour player)
     {
         SpriteRenderer spriteRenderer = player.GetComponent<SpriteRenderer>();
 
         spriteRenderer.enabled = false;
         player.leg.enabled = false;
 
-        yield return new WaitForSeconds(5f);
+        yield return new WaitForSeconds(modifierDuration);
 
         spriteRenderer.enabled = true;
         player.leg.enabled = true;
     }
     
-    IEnumerator Strike2Goals(Player1 player, float duration)
+    IEnumerator Strike2Goals(PlayerBehaviour player, float duration)
     {
         canStrike2Goals = true;
         yield return new WaitForSeconds(duration);
         canStrike2Goals = false;
     }
 
-    IEnumerator SuperKick(Player1 player)
+    IEnumerator SuperKick(PlayerBehaviour player, float duration)
     {
-        canSuperKick = true;
-        yield return new WaitForSeconds(modifierDuration);
-        canSuperKick = false;
+        player.CanSuperKick = true;
+        yield return new WaitForSeconds(duration);
+        player.CanSuperKick = false;
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 public class ModifierManager : MonoBehaviour
 {
     private float timer;
-    private const float interval = 10f;
+    private const float interval =  15f;
     public GameObject activeModifier;
     public static ModifierManager instance;
     void Awake()
@@ -13,8 +13,11 @@ public class ModifierManager : MonoBehaviour
     
     void Update()
     {
-        timer += Time.deltaTime;
-
+        if (activeModifier == null || !activeModifier.activeInHierarchy)
+        {
+            timer += Time.deltaTime;
+        }
+        
         if (timer >= interval)
         {
             // ele so vai ativa se o anterior foi atingido
